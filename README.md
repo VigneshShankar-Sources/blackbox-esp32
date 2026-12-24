@@ -28,6 +28,12 @@ Both screenshots were captured from a running ESP32. The dashboard shows a focus
 
 ## Hardware and wiring
 
+[![Powered BLACKBOX prototype with the ESP32 at upper left, rotary encoder above the breadboard, microphone at left and DHT22 at right](docs/prototype.png)](https://raw.githubusercontent.com/VigneshShankar-Sources/blackbox-esp32/main/docs/prototype-demo.mp4)
+
+**[Watch the prototype demo](https://raw.githubusercontent.com/VigneshShankar-Sources/blackbox-esp32/main/docs/prototype-demo.mp4)** · 5 seconds · Silent · [MP4 file](docs/prototype-demo.mp4)
+
+The photo shows the working breadboard build. The DHT22 sits on a separate lead to keep it away from heat from the ESP32. Use the pin table and diagrams below to trace the connections.
+
 Use a classic ESP32 development board, a DHT22, a digital microphone module, a rotary encoder with a push switch, a breadboard and jumper wires.
 
 | Component | Signal | ESP32 GPIO |
