@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Blackbox | Build guide</title>
+<style>body{margin:4% auto;padding:0 5%;max-width:760px;font:17px/1.55 system-ui;color:#193348}h1{font-size:42px;margin:0}h2,a{color:#006c65}pre{background:#112c3d;color:#99f8dc;padding:20px;border-radius:13px;overflow:auto;font-size:clamp(11px,2vw,17px)}aside{background:#fff0ce;padding:16px}li{margin-bottom:10px}code{background:#e4f0f2;overflow-wrap:anywhere}h2{break-after:avoid}pre,aside{break-inside:avoid}</style>
+<b>ESP32 &nbsp; / &nbsp; BUILD 01</b><h1>Room Blackbox</h1>
+A local room log for your phone. Start with the ESP32 alone. Add one sensor at a time so you can tell which connection needs attention.
+<h2>1 · Prepare the computer</h2>
+<ol><li>Extract the ZIP on your PC. Keep Blackbox.ino, room.h and dashboard.h together inside the Blackbox folder. Install <a href="https://www.arduino.cc/en/software/">Arduino IDE 2</a>.</li>
+<li>In File → Preferences, add this line to Additional Boards Manager URLs and click OK.<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li>
+<li>Open Boards Manager, search esp32 and install <b>esp32 by Espressif Systems</b>. In Library Manager install <b>DHT sensor library by Adafruit</b> and accept dependencies including Adafruit Unified Sensor.</li>
+<li>Open Blackbox.ino. Leave Wi-Fi credentials out of the sketch. OFFSET_MIN is +330 for India. Adjust for your time zone including seasonal changes.</li>
+<li>Check the metal can for ESP32-WROOM-32 or similar classic ESP32 markings. This guide assumes that board with pins 4 and 27. For C3, S2, S3 or other variants, verify the pinout before wiring. Connect USB with a data cable. Select Tools → Board → esp32 → ESP32 Dev Module for a generic classic board, then Tools → Port → the COM port that appears when plugged in.</li></ol>
+<h2>2 · Test USB and Wi-Fi</h2>
+Click Verify, then Upload. If stuck at Connecting, hold BOOT until writing starts, then release. Open Serial Monitor at 115200 baud and tap EN. Find BLACKBOX-Setup key in the boot messages. Join BLACKBOX-Setup on your phone using that key. Stay connected even without internet. Visit http://192.168.4.1/ for the dashboard or http://192.168.4.1/setup to enter home Wi-Fi. After the board restarts join your home network and open http://blackbox.local/ or the IP in Serial Monitor. Setup returns after 30 seconds offline. Credentials are stored in ESP32 flash.
+<aside><b>Storage ERROR?</b> The firmware avoids erasing existing files. On a new board or after backing up its filesystem, set FORMAT_IF_FAILED to true and upload once. This can erase the filesystem if mounting fails. Once Storage OK appears, set it back to false and upload again. Use a partition scheme with filesystem space and keep it unchanged.</aside>
+<h2>3 · Wire the temperature sensor</h2>
+Unplug USB before every wiring change. Use jumper wires and a breadboard. Connect 3V3 to the positive rail and GND to the negative rail. Use the same continuous rail segment for both modules. Follow printed labels, never assume the order in the photo.
+<pre>ESP32           Breadboard       DHT22 module
+3V3 ─────────── + rail ───────── + / VCC
+GND ─────────── − rail ───────── − / GND
+GPIO4 ────────────────────────── S / DATA / OUT
+
+                                 Microphone
+                + rail ───────── VCC / +
+                − rail ───────── GND / −
+GPIO27 ───────────────────────── DO / D0
+                                 AO → leave free</pre>
+For now connect only the top three lines. A bare four-pin DHT22 with grille facing you and legs down uses 1 VCC, 2 DATA, 3 unused, 4 GND. Add a 4.7–10 kΩ pull-up between DATA and 3V3 if the module lacks one. Reconnect USB. Look for temperature and humidity every five seconds in Serial Monitor. If nan persists, check labels, pull-up and that the sensor is DHT22.
+<h2>4 · Add sound detection</h2>
+Unplug USB. Use the bottom three lines only if your microphone board supports 3.3 V and has digital output DO. Keep AO disconnected. Never feed 5 V to a GPIO. Leave all other modules and electrodes disconnected.
+<p>Reconnect USB. Watch DO in Serial Monitor in a quiet room. If it normally reads 0, keep ACTIVE = HIGH. If normally 1, change ACTIVE to LOW and upload again. Adjust the small sensitivity screw in tiny steps until the output LED changes on a clap and remains steady in silence. Clap three times about eight seconds apart. Look for three sound entries. If it triggers constantly, disconnect power and check wiring and sensitivity before extended use.</p>
+<h2>5 · Run your first night</h2>
+<ol><li>Wait for a real date and Storage OK. If uptime appears instead, check internet access for network time. Earlier uptime entries stay undated. No battery clock is assumed.</li>
+<li>After six minutes check the graphs and export CSV. Look for sample and sound rows. Restart with EN and confirm old entries remain. If the address changed, read it again in Serial Monitor.</li>
+<li>Place the board on a dry nonconductive surface away from fan drafts, sunlight and bedding. Keep the sensor away from the ESP32's heat. Use a reliable USB supply. Your PC can be off when powered separately.</li>
+<li>Export each morning. Two rotating files retain roughly 32–64 KiB combined. Frequent triggers shorten history. For a full overnight count, include yesterday from 23:00 and today before 06:00. The dashboard counts only the current calendar day.</li></ol>
+<b>Privacy and limits</b> · Anyone on the same reachable network can read this HTTP page. Use trusted Wi-Fi and avoid port forwarding. No audio is saved. Events describe threshold crossings only. The five-second cooldown can merge sounds. This is a hobby logger, not a security alarm. If the phone cannot connect, check guest network isolation, VPN and the current IP address.
+<p><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">ESP32 installation help</a> · <a href="https://learn.adafruit.com/dht/connecting-to-a-dhtxx-sensor">DHT reference</a></p>
+
+<h2>6 · Rotary encoder and 3D room</h2><p>Disconnect USB first. Leave the microphone and DHT22 in place. Use a 3.3 V compatible five-pin rotary encoder with push switch. Match the labels, even if the pins are reversed.</p><img src="Encoder.png" alt="CLK to 32, DT to 33, SW to 25, + to 3V3, GND to ground" style="width:100%"><p>If you used the original A5 and A10 layout, D5 and D10 share power and ground. If you used the side rails instead, use their 3V3 and GND holes. Never use the 5V pin. Check each connection before plugging USB back in.</p><p>On your home network, open the overview and choose 3D replay. Turn counterclockwise for earlier readings, press once to switch to sound events, and hold for one second for live mode. If rotation goes backwards, unplug USB and swap CLK and DT. The input count advances on dial commands. You can also use the slider and buttons. History includes only records with a synchronized date. The room represents a single sensor location.</p>
+<h2>7 · Room DNA and focus sessions</h2>
+<p>Open the main dashboard. The ESP32 monitors changes and stores the ten most recent alerts locally, even when your browser is closed. No cloud account or external notifications are involved. Automatic rules are hobby indicators, not safety alarms.</p>
+<ul><li>A change of 2 °C or 10 humidity percentage points over about five minutes triggers an alert. Four sound events within a minute trigger a cluster alert. Each rule has a ten-minute cooldown.</li><li>Leave the device powered with network time. For each hour, the board averages each day's readings, then compares against the same hour on up to seven previous days. It needs three days with at least three samples each. Deviations of 3 °C or 12 humidity points trigger alerts. Learning starts with this update. Existing history remains available in 3D replay and CSV.</li><li>Start a 25-minute focus session by clapping twice about four seconds apart, or select Start focus. Similar noise can also start a session. Toggle Claps on to disable this feature. The switch persists through restarts. Sound detection still works. Use Stop focus to cancel. The timer runs with the page closed, but resets on reboot.</li><li>Anyone on the same reachable network can access these controls. Keep BLACKBOX on a trusted local network. Do not forward its port to the internet.</li></ul>

@@ -1,0 +1,12 @@
+Setup-Key*
+*.csv
+*.log
+.env*
+*secrets*
+*.bin
+*.elf
+*.map
+build/
+work/
+.vscode/
+.DS_Store
